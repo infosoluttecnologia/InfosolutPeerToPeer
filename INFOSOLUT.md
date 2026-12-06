@@ -26,7 +26,7 @@ workflow gerou. O Agente Infosolut instala a parte pública nos clientes e só i
 assinatura e a soma SHA-256 esperada.
 
 Ordem: o executável fica dentro do MSI, então assinar só o MSI deixa o `.exe` instalado sem assinatura.
-- Hoje: baixar o artefato `InfosolutPeerToPeer-windows-x64-msi`, rodar no SRV-APP (C:\Centralssinatura) `assinar.ps1 -Arquivo <msi>` e
+- Hoje: baixar o artefato `InfosolutPeerToPeer-windows-x64-msi`, rodar no SRV-APP (C:\Central\assinatura) `assinar.ps1 -Arquivo <msi>` e
   hospedar esse MSI. A cadeia de confiança é o MSI assinado + a soma conferida pelo agente.
 - Depois (proposta): baixar o artefato `-pasta`, `assinar.ps1 -Pasta <pasta>`, e montar o MSI com os
   arquivos já assinados (um segundo workflow que só empacota, recebendo a pasta assinada, ou WiX e
