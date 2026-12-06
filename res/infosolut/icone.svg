@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Ícone do InfosolutPeerToPeer: monitor com a tela no azul da Infosolut (desenho próprio). -->
+  <rect x="16" y="32" width="224" height="160" rx="16" fill="#122c43"/>
+  <rect x="32" y="48" width="192" height="128" rx="6" fill="#2957a4"/>
+  <rect x="112" y="192" width="32" height="24" fill="#122c43"/>
+  <rect x="72" y="216" width="112" height="16" rx="8" fill="#122c43"/>
+</svg>

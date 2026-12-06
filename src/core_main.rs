@@ -433,7 +433,7 @@ pub fn core_main() -> Option<CoreMainAction> {
                 import_config(&filepath);
             }
             return None;
-        } else if args[0] == "--password" {
+        } else if args[0] == "--password" || args[0] == "--password-stdin" {
             if is_cli_setting_change_disabled() {
                 println!("Settings are disabled!");
                 return None;
@@ -441,6 +441,16 @@ pub fn core_main() -> Option<CoreMainAction> {
             if config::Config::is_disable_change_permanent_password() {
                 println!("Changing permanent password is disabled!");
                 return None;
+            }
+            // Infosolut: --password-stdin lê a senha da entrada padrão (não fica na linha de comando).
+            if args[0] == "--password-stdin" && args.len() == 1 {
+                match crate::infosolut::ler_senha_stdin() {
+                    Some(senha) => args.push(senha),
+                    None => {
+                        println!("Empty password!");
+                        return None;
+                    }
+                }
             }
             if args.len() == 2 {
                 if crate::platform::is_installed() && is_root() {
