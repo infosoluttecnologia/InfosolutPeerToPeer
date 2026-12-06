@@ -1,9 +1,12 @@
 # InfosolutPeerToPeer: compila só o Windows x64 e entrega o MSI (e a pasta do programa) como artefato.
 # Baseado no job build-for-windows-flutter de flutter-build.yml (roteiro oficial do RustDesk).
-# Roda só à mão (Actions > InfosolutPeerToPeer Windows > Run workflow). Não publica release nem assina.
+# Roda ao enviar uma etiqueta infosolut-* (git tag infosolut-1.0.0 && git push origin infosolut-1.0.0); o botão
+# "Run workflow" só aparece se o arquivo estiver no branch padrão (master). Não publica release nem assina.
 name: InfosolutPeerToPeer Windows
 
 on:
+  push:
+    tags: ["infosolut-*"]
   workflow_dispatch:
     inputs:
       rodar_testes:
