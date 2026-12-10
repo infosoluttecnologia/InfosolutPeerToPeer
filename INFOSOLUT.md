@@ -16,7 +16,9 @@ junto com o Agente Infosolut para o acesso remoto aos computadores dos clientes.
     (`src/core_main.rs`);
   - ícone próprio (monitor), gerado por `res/infosolut/gerar_icones.go` a partir de
     `res/infosolut/icone.svg`;
-  - compilação só para Windows x64 em `.github/workflows/infosolut-windows.yml`.
+  - compilação para Windows x64 em `.github/workflows/infosolut-windows.yml` e para Linux x86_64
+    (.deb e .rpm, pacote/serviço/executável `infosolutpeertopeer`, sem captura DRM) em
+    `.github/workflows/infosolut-linux.yml` + `res/infosolut/linux/empacotar.sh`.
 
 ## Assinatura
 
