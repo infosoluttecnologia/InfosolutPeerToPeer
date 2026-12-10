@@ -1,11 +1,14 @@
 # InfosolutPeerToPeer: compila só o Windows x64 e entrega o MSI (e a pasta do programa) como artefato.
 # Baseado no job build-for-windows-flutter de flutter-build.yml (roteiro oficial do RustDesk).
-# Roda ao enviar uma etiqueta infosolut-* (git tag infosolut-1.0.0 && git push origin infosolut-1.0.0); o botão
+# Roda ao enviar o branch infosolut ou uma etiqueta infosolut-*; o botão
 # "Run workflow" só aparece se o arquivo estiver no branch padrão (master). Não publica release nem assina.
 name: InfosolutPeerToPeer Windows
 
 on:
   push:
+    # O cache do GitHub só passa entre execuções do mesmo branch: compilar pelo branch infosolut
+    # reaproveita vcpkg, ponte e Rust da compilação anterior (etiqueta nova começaria do zero).
+    branches: ["infosolut"]
     tags: ["infosolut-*"]
   workflow_dispatch:
     inputs:
@@ -32,7 +35,7 @@ jobs:
   generate-bridge:
     uses: ./.github/workflows/bridge.yml
     with:
-      use-cache: false
+      use-cache: true
 
   windows-x64:
     needs: [generate-bridge]
@@ -91,6 +94,11 @@ jobs:
           targets: x86_64-pc-windows-msvc
           components: "rustfmt"
 
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: infosolut-windows
+
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
@@ -98,7 +106,15 @@ jobs:
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
           doNotCache: true
 
+      - name: Cache vcpkg
+        id: cache-vcpkg
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
+        with:
+          path: C:\vcpkg\installed
+          key: vcpkg-x64-windows-static-${{ env.VCPKG_COMMIT_ID }}-${{ hashFiles('vcpkg.json') }}
+
       - name: Install vcpkg dependencies
+        if: steps.cache-vcpkg.outputs.cache-hit != 'true'
         env:
           VCPKG_DEFAULT_HOST_TRIPLET: x64-windows-static
         shell: bash
