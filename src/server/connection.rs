@@ -611,10 +611,10 @@ impl Connection {
             control_permissions,
             last_test_delay: None,
             network_delay: 0,
-            // Windows Server: ninguém fica na frente da tela. Ao fechar a conexão, trava a sessão
-            // (a menos que o técnico desligue a opção). Nos PCs, o usuário não precisa digitar a senha.
+            // Como no TI Flux: ao fechar a conexão, trava a sessão do Windows (PC ou servidor),
+            // a menos que o técnico desligue "Bloquear após o fim da sessão" na barra.
             #[cfg(windows)]
-            lock_after_session_end: crate::platform::is_win_server(),
+            lock_after_session_end: true,
             #[cfg(not(windows))]
             lock_after_session_end: false,
             show_remote_cursor: false,
