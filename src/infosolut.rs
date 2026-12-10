@@ -10,6 +10,9 @@ pub const APP_NAME: &str = "InfosolutPeerToPeer";
 // Servidor próprio. A chave é a PÚBLICA do servidor (não é segredo); a mesma do agente Infosolut.
 pub const SERVIDOR: &str = "infosolut.dnsalias.com";
 pub const CHAVE: &str = "C8aCnvIMNPwUzMT9+QtFzu1gaKsFN9ag8HvQA2XD2HU=";
+// Avisos de conexão aberta/fechada (e sinal de vida) vão para a Central, que fecha a guia do P2P e guarda o
+// histórico de acessos. Sem isto o RustDesk mandava para SERVIDOR:21114, que não tem essa API.
+pub const API: &str = "https://portal.infosolut.com.br";
 
 /// Aplica o nome e as opções fixas. Chamada antes de qualquer leitura da configuração (o nome define
 /// as pastas, o serviço e os canais internos), em todo processo: serviço, janela e linha de comando.
@@ -20,6 +23,9 @@ pub fn aplicar() {
     let mut fixas = config::OVERWRITE_SETTINGS.write().unwrap();
     fixas.insert(keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.to_owned(), SERVIDOR.to_owned());
     fixas.insert(keys::OPTION_KEY.to_owned(), CHAVE.to_owned());
+    fixas.insert(keys::OPTION_API_SERVER.to_owned(), API.to_owned());
+    // Sinal de vida sem conexão aberta: o máximo que o programa aceita (5 min), para não pesar na Central.
+    fixas.insert(keys::OPTION_API_IDLE_HEARTBEAT_INTERVAL_SECONDS.to_owned(), "300".to_owned());
     // Só a senha permanente que o agente define (e guarda no cofre da Central) abre a conexão.
     fixas.insert(keys::OPTION_VERIFICATION_METHOD.to_owned(), "use-permanent-password".to_owned());
     drop(fixas);
