@@ -156,9 +156,12 @@ jobs:
         run: |
           set -euo pipefail
           deb=SaidaLinux/InfosolutPeerToPeer-$VERSION-x86_64.deb
-          dpkg -c "$deb" | grep -q './usr/share/infosolutpeertopeer/infosolutpeertopeer$'
-          dpkg -c "$deb" | grep -q './usr/share/infosolutpeertopeer/lib/librustdesk.so$'
-          rpm -qlp SaidaLinux/*.rpm | grep -qx /usr/share/infosolutpeertopeer/infosolutpeertopeer
+          # Listas em variável: grep -q fecha o pipe cedo e, com pipefail, derruba o dpkg/rpm.
+          conteudo=$(dpkg -c "$deb")
+          grep -q './usr/share/infosolutpeertopeer/infosolutpeertopeer$' <<<"$conteudo"
+          grep -q './usr/share/infosolutpeertopeer/lib/librustdesk.so$' <<<"$conteudo"
+          conteudo=$(rpm -qlp SaidaLinux/*.rpm)
+          grep -qx /usr/share/infosolutpeertopeer/infosolutpeertopeer <<<"$conteudo"
           sudo apt-get install -y "./$deb"
           v=$(infosolutpeertopeer --version | tr -d '\r\n')
           [ "$v" = "$VERSION" ] || { echo "versão '$v', esperada '$VERSION'"; exit 1; }
