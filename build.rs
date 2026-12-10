@@ -9,9 +9,6 @@ fn build_windows() {
     }
     build.file(file).file(file2).compile("windows");
     println!("cargo:rustc-link-lib=WtsApi32");
-    // TESTE Server Core: sas.dll (Ctrl+Alt+Del) não existe no Hyper-V Server; só carrega quando usada.
-    println!("cargo:rustc-link-arg=/DELAYLOAD:sas.dll");
-    println!("cargo:rustc-link-lib=delayimp");
     println!("cargo:rerun-if-changed={}", file);
     println!("cargo:rerun-if-changed={}", file2);
 }

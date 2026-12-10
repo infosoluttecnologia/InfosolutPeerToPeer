@@ -942,13 +942,46 @@ async fn send_close_async(postfix: &str) -> ResultType<()> {
     Ok(())
 }
 
+// O Hyper-V Server / Server Core não tem sas.dll. Sem ela, faz o que a SendSAS(FALSE) faz por dentro:
+// WmsgSendMessage(sessão, 0x208, 0, &0) da wmsgapi.dll (sessão do processo; no serviço, a do console).
+unsafe fn enviar_sas() {
+    let sas = LoadLibraryExA(b"sas.dll\0".as_ptr() as _, std::ptr::null_mut(), LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if !sas.is_null() {
+        let f = GetProcAddress(sas, b"SendSAS\0".as_ptr() as _);
+        if !f.is_null() {
+            let send: extern "system" fn(BOOL) = std::mem::transmute(f);
+            send(FALSE);
+            return;
+        }
+    }
+    log::info!("sas.dll indisponivel: Ctrl+Alt+Del pela wmsgapi.dll");
+    let w = LoadLibraryExA(b"wmsgapi.dll\0".as_ptr() as _, std::ptr::null_mut(), LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if w.is_null() {
+        log::error!("wmsgapi.dll indisponivel: Ctrl+Alt+Del nao enviado");
+        return;
+    }
+    let f = GetProcAddress(w, b"WmsgSendMessage\0".as_ptr() as _);
+    if f.is_null() {
+        log::error!("WmsgSendMessage nao encontrada: Ctrl+Alt+Del nao enviado");
+        return;
+    }
+    let send: extern "system" fn(u32, u32, usize, *mut u32) -> i32 = std::mem::transmute(f);
+    let mut sessao: u32 = 0;
+    winapi::um::processthreadsapi::ProcessIdToSessionId(
+        winapi::um::processthreadsapi::GetCurrentProcessId(),
+        &mut sessao,
+    );
+    if sessao == 0 {
+        sessao = winapi::um::winbase::WTSGetActiveConsoleSessionId();
+    }
+    let mut zero: u32 = 0;
+    let r = send(sessao, 0x208, 0, &mut zero);
+    log::info!("WmsgSendMessage(sessao {}) = {}", sessao, r);
+}
+
 // https://docs.microsoft.com/en-us/windows/win32/api/sas/nf-sas-sendsas
 // https://www.cnblogs.com/doutu/p/4892726.html
 pub fn send_sas() {
-    #[link(name = "sas")]
-    extern "system" {
-        pub fn SendSAS(AsUser: BOOL);
-    }
     unsafe {
         log::info!("SAS received");
 
@@ -995,7 +1028,7 @@ pub fn send_sas() {
         }
 
         // Send SAS
-        SendSAS(FALSE);
+        enviar_sas();
 
         // Restore original value if we changed it
         if let Some(original) = original_value {
