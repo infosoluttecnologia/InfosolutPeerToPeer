@@ -269,12 +269,10 @@ impl Encoder {
         let preference = most_frequent.enum_value_or(PreferCodec::Auto);
 
         // auto: h265 > h264 > av1/vp9/vp8
-        let av1_test = Config::get_option(base::config::keys::OPTION_AV1_TEST) != "N";
-        let mut auto_codec = if av1_useable && av1_test {
-            CodecFormat::AV1
-        } else {
-            CodecFormat::VP9
-        };
+        // Infosolut: no automático usa VP9, nunca AV1. Com AV1 o static_refresh fica desligado e
+        // sobram restos de texto antigo na tela (visto com captura GDI no Server Core). AV1 só se o
+        // técnico escolher o codec AV1.
+        let mut auto_codec = CodecFormat::VP9;
         if h264_useable {
             auto_codec = CodecFormat::H264;
         }

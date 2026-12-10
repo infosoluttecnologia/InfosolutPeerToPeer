@@ -611,6 +611,11 @@ impl Connection {
             control_permissions,
             last_test_delay: None,
             network_delay: 0,
+            // Windows Server: ninguém fica na frente da tela. Ao fechar a conexão, trava a sessão
+            // (a menos que o técnico desligue a opção). Nos PCs, o usuário não precisa digitar a senha.
+            #[cfg(windows)]
+            lock_after_session_end: crate::platform::is_win_server(),
+            #[cfg(not(windows))]
             lock_after_session_end: false,
             show_remote_cursor: false,
             follow_remote_cursor: false,

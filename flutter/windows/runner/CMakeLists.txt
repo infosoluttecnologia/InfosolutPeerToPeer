@@ -34,7 +34,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
-# TESTE Server Core (Hyper-V Server sem interface gráfica): o Flutter e os plugins só carregam quando a
+# Server Core (Hyper-V Server sem interface gráfica): o Flutter e os plugins só carregam quando a
 # janela abre. No --service/--server o programa sai antes, então não precisa do opengl32.dll que o
 # Server Core não tem.
 set(DLLS_ATRASADAS flutter_windows desktop_drop_plugin desktop_multi_window_plugin file_selector_windows_plugin

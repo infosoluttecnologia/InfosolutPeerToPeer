@@ -1365,7 +1365,26 @@ pub fn lock_screen() {
         pub fn LockWorkStation() -> BOOL;
     }
     unsafe {
-        LockWorkStation();
+        if LockWorkStation() == FALSE {
+            // Server Core: se não travar, desconecta a sessão (como o tsdiscon): volta ao Ctrl+Alt+Del e
+            // nada do que está aberto é fechado.
+            log::warn!("LockWorkStation falhou ({}): desconectando a sessão", io::Error::last_os_error());
+            let mut sessao: u32 = 0;
+            winapi::um::processthreadsapi::ProcessIdToSessionId(
+                winapi::um::processthreadsapi::GetCurrentProcessId(),
+                &mut sessao,
+            );
+            if sessao == 0 {
+                sessao = winapi::um::winbase::WTSGetActiveConsoleSessionId();
+            }
+            #[link(name = "wtsapi32")]
+            extern "system" {
+                fn WTSDisconnectSession(servidor: *mut std::ffi::c_void, sessao: u32, esperar: BOOL) -> BOOL;
+            }
+            if WTSDisconnectSession(std::ptr::null_mut(), sessao, FALSE) == FALSE {
+                log::error!("WTSDisconnectSession falhou: {}", io::Error::last_os_error());
+            }
+        }
     }
 }
 
