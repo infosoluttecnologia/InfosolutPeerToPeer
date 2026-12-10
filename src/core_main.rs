@@ -58,6 +58,13 @@ pub fn core_main() -> Option<CoreMainAction> {
     }
     #[cfg(not(all(target_os = "linux", feature = "drm")))]
     crate::load_custom_client();
+    // Infosolut: como no TI Flux, a barra já vem com "Bloquear após o fim da sessão" marcado
+    // (o servidor também trava por padrão; desmarcar na barra deixa a sessão aberta).
+    hbb_common::config::DEFAULT_DISPLAY_SETTINGS
+        .write()
+        .unwrap()
+        .entry("lock_after_session_end".to_owned())
+        .or_insert_with(|| "Y".to_owned());
     #[cfg(windows)]
     if !crate::platform::windows::bootstrap() {
         // return None to terminate the process
