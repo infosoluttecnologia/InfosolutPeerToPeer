@@ -611,8 +611,7 @@ impl Connection {
             control_permissions,
             last_test_delay: None,
             network_delay: 0,
-            // Como no TI Flux: ao fechar a conexão, trava a sessão do Windows (PC ou servidor),
-            // a menos que o técnico desligue "Bloquear após o fim da sessão" na barra.
+            // Ao fechar a conexão, trava a sessão do Windows (PC ou servidor): o usuário digita a senha.
             #[cfg(windows)]
             lock_after_session_end: true,
             #[cfg(not(windows))]
@@ -5032,6 +5031,8 @@ impl Connection {
         if let Some(q) = o.supported_decoding.clone().take() {
             scrap::codec::Encoder::update(scrap::codec::EncodingUpdate::Update(self.inner.id(), q));
         }
+        // Infosolut: no Windows a trava ao fechar é obrigatória; o técnico não desliga.
+        #[cfg(not(windows))]
         if let Ok(q) = o.lock_after_session_end.enum_value() {
             if q != BoolOption::NotSet {
                 self.lock_after_session_end = q == BoolOption::Yes;
