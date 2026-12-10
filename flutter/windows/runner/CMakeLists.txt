@@ -34,6 +34,16 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
+# TESTE Server Core (Hyper-V Server sem interface gráfica): o Flutter e os plugins só carregam quando a
+# janela abre. No --service/--server o programa sai antes, então não precisa do opengl32.dll que o
+# Server Core não tem.
+set(DLLS_ATRASADAS flutter_windows desktop_drop_plugin desktop_multi_window_plugin file_selector_windows_plugin
+  flutter_custom_cursor_plugin flutter_gpu_texture_renderer_plugin screen_retriever_plugin texture_rgba_renderer_plugin
+  uni_links_desktop_plugin url_launcher_windows_plugin window_manager_plugin window_size_plugin)
+foreach(dll ${DLLS_ATRASADAS})
+  target_link_options(${BINARY_NAME} PRIVATE "/DELAYLOAD:${dll}.dll")
+endforeach()
+target_link_libraries(${BINARY_NAME} PRIVATE delayimp)
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
