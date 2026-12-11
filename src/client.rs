@@ -1431,6 +1431,7 @@ impl Client {
         let direct_failures = interface.get_lch().read().unwrap().direct_failures;
         let mut connect_timeout = 0;
         const MIN: u64 = 1000;
+        const MAX_DIRETO_COM_RELAY: u64 = 3000;
         if is_local || peer_nat_type == NatType::SYMMETRIC {
             connect_timeout = MIN;
         } else {
@@ -1458,6 +1459,11 @@ impl Client {
             }
             if connect_timeout < MIN {
                 connect_timeout = MIN;
+            }
+            // Infosolut: com servidor de relay, não esperar 18 s por uma ligação direta que não vai sair
+            // (ex.: técnico numa VPN). Passa ao relay em até 3 s; a ligação na rede local segue em ~1 ms.
+            if !relay_server.is_empty() && connect_timeout > MAX_DIRETO_COM_RELAY {
+                connect_timeout = MAX_DIRETO_COM_RELAY;
             }
         }
         log::info!("peer address: {}, timeout: {}", peer, connect_timeout);
