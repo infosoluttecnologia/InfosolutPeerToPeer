@@ -33,7 +33,7 @@ use std::{
 };
 use wallpaper;
 #[cfg(not(debug_assertions))]
-use winapi::um::libloaderapi::{LoadLibraryExW, LOAD_LIBRARY_SEARCH_USER_DIRS};
+use winapi::um::libloaderapi::{LoadLibraryExW, LOAD_LIBRARY_SEARCH_APPLICATION_DIR, LOAD_LIBRARY_SEARCH_USER_DIRS};
 use winapi::{
     ctypes::c_void,
     shared::{minwindef::*, ntdef::NULL, windef::*, winerror::*},
@@ -2361,7 +2361,9 @@ unsafe fn set_default_dll_directories() -> bool {
             }
             type SetDefaultDllDirectories = unsafe extern "system" fn(DWORD) -> BOOL;
             let func: SetDefaultDllDirectories = std::mem::transmute(func);
-            if func(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS) == FALSE {
+            // Infosolut: a pasta do programa (Program Files, só admin grava) entra na busca; sem ela, depois da
+            // atualização do Windows de 11/12/2026 os plugins do Flutter (carga atrasada) não eram achados e a janela não abria.
+            if func(LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS) == FALSE {
                 eprintln!(
                     "SetDefaultDllDirectories failed: {}",
                     io::Error::last_os_error()
